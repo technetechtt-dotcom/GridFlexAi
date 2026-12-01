@@ -14,6 +14,7 @@ import {
 import { persistDecision } from '../lib/decisionLog';
 import { useToast } from '../components/useToast';
 import { DataStateBanner } from '../components/DataFetchState';
+import { LossReplayPanel } from '../components/LossReplayPanel';
 
 const STATUS_FLOW: RecoveryCaseStatus[] = [
   'draft',
@@ -146,6 +147,8 @@ export function RecoveryCaseManagementPage() {
         Cases and decisions are stored in PostgreSQL with audit logs. They do not dispatch plant commands. Predicted
         savings remain illustrative until verified with measured data.
       </p>
+
+      <LossReplayPanel />
 
       <DataStateBanner
         loading={loading}
