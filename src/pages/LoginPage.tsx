@@ -43,7 +43,7 @@ export function LoginPage() {
         }
         await register(name.trim(), email, password, inviteToken.trim() || undefined);
       } else {
-        await login(email, password);
+        await login(email.trim(), password);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed. Please try again.');

@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { createHash } from "node:crypto";
 
-import { REFRESH_COOKIE_NAME } from "../config/constants.js";
+import { REFRESH_COOKIE_NAME, SESSION_HINT_COOKIE_NAME } from "../config/constants.js";
 import { env } from "../config/env.js";
 import {
   acknowledgeAdminMfaRequirement,
@@ -31,8 +31,17 @@ const buildRefreshCookieOptions = () => ({
   path: "/api/auth"
 });
 
+const sessionHintCookieOptions = () => ({
+  httpOnly: false,
+  secure: useSecureAuthCookies,
+  sameSite: "lax" as const,
+  maxAge: durationToMs(env.JWT_REFRESH_EXPIRES_IN),
+  path: "/"
+});
+
 const attachRefreshTokenCookie = (res: Response, token: string) => {
   res.cookie(REFRESH_COOKIE_NAME, token, buildRefreshCookieOptions());
+  res.cookie(SESSION_HINT_COOKIE_NAME, "1", sessionHintCookieOptions());
 };
 
 const clearRefreshTokenCookie = (res: Response) => {
@@ -42,6 +51,13 @@ const clearRefreshTokenCookie = (res: Response) => {
     secure: options.secure,
     sameSite: options.sameSite,
     path: options.path
+  });
+  const hint = sessionHintCookieOptions();
+  res.clearCookie(SESSION_HINT_COOKIE_NAME, {
+    httpOnly: hint.httpOnly,
+    secure: hint.secure,
+    sameSite: hint.sameSite,
+    path: hint.path
   });
 };
 

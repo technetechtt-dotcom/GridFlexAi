@@ -79,8 +79,23 @@ const inviteOnlyEnabled = (): boolean => {
   return env.NODE_ENV === "production";
 };
 
-export const registerUser = async ({ email, password, name, inviteToken }: RegisterInput) => {
-  const existing = await prisma.user.findUnique({ where: { email } });
+const normalizeEmail = (email: string): string => email.trim().toLowerCase();
+
+const findUserByEmail = (email: string) => {
+  const normalized = normalizeEmail(email);
+  return prisma.user.findFirst({
+    where: {
+      email: {
+        equals: normalized,
+        mode: "insensitive"
+      }
+    }
+  });
+};
+
+export const registerUser = async ({ email: rawEmail, password, name, inviteToken }: RegisterInput) => {
+  const email = normalizeEmail(rawEmail);
+  const existing = await findUserByEmail(email);
   if (existing) {
     throw new AppError("An account with this email already exists.", 409);
   }
@@ -149,7 +164,7 @@ export const registerUser = async ({ email, password, name, inviteToken }: Regis
 };
 
 export const loginUser = async ({ email, password }: LoginInput) => {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await findUserByEmail(email);
   if (!user) {
     throw new AppError("Invalid email or password.", 401);
   }
@@ -359,7 +374,7 @@ export const revokeAllSessions = async (userId: string, keepTokenHash?: string) 
 };
 
 export const requestPasswordReset = async (email: string) => {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await findUserByEmail(email);
   // Always return the same message to avoid account enumeration.
   const message =
     "If an account exists for that email, an administrator can complete a password reset. Self-serve email delivery is not enabled in this pilot.";

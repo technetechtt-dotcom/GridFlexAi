@@ -78,6 +78,7 @@ const main = async () => {
   await useIpv4PostgresUrls();
   console.log(`[render-boot] Connecting to Postgres at ${new URL(process.env.DIRECT_URL).hostname} over IPv4.`);
   run("npx", ["prisma", "migrate", "deploy"]);
+  run("node", ["scripts/ensure-admin.mjs"]);
   run("npm", ["run", "vault:verify"]);
   run("npm", ["run", "start"]);
 };

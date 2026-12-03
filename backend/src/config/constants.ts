@@ -7,6 +7,7 @@ export const NODE_COMMAND_EVENT = "node-command";
 export const NODE_ALERT_EVENT = "node-alert";
 export const NODE_MAINTENANCE_REQUEST_EVENT = "node-maintenance-request";
 export const REFRESH_COOKIE_NAME = "gridflex_refresh_token";
+export const SESSION_HINT_COOKIE_NAME = "gridflex_has_session";
 export const FORECAST_CACHE_TTL_MS = 45 * 60 * 1000;
 export const DEFAULT_FORECAST_TILT = 28;
 export const DEFAULT_FORECAST_AZIMUTH = 0;

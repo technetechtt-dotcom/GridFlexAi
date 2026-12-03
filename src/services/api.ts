@@ -879,7 +879,15 @@ inviteToken?: string)
   return result;
 }
 
+function hasSessionHint(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.cookie.split(";").some((part) => part.trim().startsWith("gridflex_has_session="));
+}
+
 export async function tryRefreshAccessToken(): Promise<boolean> {
+  if (!getAuthToken() && !hasSessionHint()) {
+    return false;
+  }
   try {
     const response = await apiRequest<AuthResponse>('/auth/refresh', {
       method: 'POST',
