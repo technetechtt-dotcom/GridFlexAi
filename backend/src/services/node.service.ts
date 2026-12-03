@@ -460,7 +460,7 @@ export const listNodesWithLastReading = async (filters: NodeQuery = {}, actor?: 
           not: null
         }
       },
-      orderBy: [{ timestamp: "desc" }],
+      orderBy: [{ nodeId: "asc" }, { timestamp: "desc" }],
       distinct: ["nodeId"],
       select: {
         nodeId: true,

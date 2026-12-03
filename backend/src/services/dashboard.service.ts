@@ -63,7 +63,7 @@ export const getDashboardOverview = async (actor?: AccessActor) => {
         node: { is: { ...nodeWhere, isActive: true } }
       },
       distinct: ["nodeId"],
-      orderBy: [{ timestamp: "desc" }, { id: "desc" }],
+      orderBy: [{ nodeId: "asc" }, { timestamp: "desc" }, { id: "desc" }],
       select: { nodeId: true, power: true, inverterPower: true, curtailment: true, timestamp: true }
     })
   ]);
