@@ -1,17 +1,15 @@
+import dns from "node:dns";
+
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
+import { connectionStringForNodePg } from "../../scripts/pin-postgres-ipv4.mjs";
+
+dns.setDefaultResultOrder("ipv4first");
+
 function adapterFor(connectionString: string): PrismaPg {
-  let hostname = "";
-  try {
-    hostname = new URL(connectionString).hostname;
-  } catch {
-    hostname = "";
-  }
-  const ipv4 = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname);
   return new PrismaPg({
-    connectionString,
-    ...(ipv4 ? { ssl: { rejectUnauthorized: false } } : {})
+    connectionString: connectionStringForNodePg(connectionString)
   });
 }
 

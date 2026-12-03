@@ -46,6 +46,21 @@ export const hostsFileWithPin = (existing, hostname, ipv4) => {
   return `${lines.join("\n")}\n`;
 };
 
+/**
+ * node-pg 8.16+ treats sslmode=require as verify-full and that parsed
+ * config replaces any ssl option passed beside the URL. A raw IPv4 address
+ * cannot match Neon's hostname certificate, so use libpq's require behavior
+ * (encrypt, do not check the name) only for that pin.
+ */
+export const connectionStringForNodePg = (connectionString) => {
+  const url = new URL(connectionString);
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return connectionString;
+  if (!url.searchParams.has("sslmode")) url.searchParams.set("sslmode", "require");
+  url.searchParams.set("uselibpqcompat", "true");
+  return url.toString();
+};
+
 export const connectionStringOnIpv4 = (connectionString, ipv4) => {
   const url = new URL(connectionString);
   const endpointId = neonEndpointId(url.hostname);
