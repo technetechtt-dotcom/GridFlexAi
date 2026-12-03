@@ -13,6 +13,7 @@ import {
 } from "../services/recovery.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const postRecoveryAnalyseHandler = asyncHandler(async (req: Request, res: Response) => {
   const samples = Array.isArray(req.body?.samples) ? req.body.samples : [];
@@ -147,16 +148,14 @@ export const getRecoveryAnalysesHandler = asyncHandler(async (req: Request, res:
 });
 
 export const getRecoveryAnalysisHandler = asyncHandler(async (req: Request, res: Response) => {
-  const analysisId = req.params.analysisId;
-  if (!analysisId) throw new AppError("analysisId is required.", 400);
+  const analysisId = routeParam(req.params.analysisId, "analysisId is required.");
   const data = await getRecoveryAnalysis(analysisId, req.user);
   res.status(200).json({ data });
 });
 
 export const patchRecoveryReviewHandler = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new AppError("Authentication required.", 401);
-  const analysisId = req.params.analysisId;
-  if (!analysisId) throw new AppError("analysisId is required.", 400);
+  const analysisId = routeParam(req.params.analysisId, "analysisId is required.");
   const data = await reviewRecoveryAnalysis({
     analysisId,
     decision: req.body.decision as RecoveryAnalysisStatus,
@@ -171,8 +170,7 @@ export const patchRecoveryReviewHandler = asyncHandler(async (req: Request, res:
 });
 
 export const getRecoveryReportHandler = asyncHandler(async (req: Request, res: Response) => {
-  const analysisId = req.params.analysisId;
-  if (!analysisId) throw new AppError("analysisId is required.", 400);
+  const analysisId = routeParam(req.params.analysisId, "analysisId is required.");
   const format = req.query.format === "csv" ? "csv" : "html";
   const row = await getRecoveryAnalysis(analysisId, req.user);
   const analysis = row.analysisJson as unknown as ReturnType<typeof runRecoveryAnalysis>;

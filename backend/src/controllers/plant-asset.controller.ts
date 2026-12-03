@@ -11,6 +11,7 @@ import {
 } from "../services/plant-asset.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const getPlantsHandler = asyncHandler(async (req: Request, res: Response) => {
   const data = await listPlants(req.user);
@@ -23,15 +24,13 @@ export const postPlantHandler = asyncHandler(async (req: Request, res: Response)
 });
 
 export const getAssetsHandler = asyncHandler(async (req: Request, res: Response) => {
-  const plantId = req.params.plantId;
-  if (!plantId) throw new AppError("plantId is required.", 400);
+  const plantId = routeParam(req.params.plantId, "plantId is required.");
   const data = await listAssets(plantId, req.user);
   res.status(200).json({ data });
 });
 
 export const postAssetHandler = asyncHandler(async (req: Request, res: Response) => {
-  const plantId = req.params.plantId;
-  if (!plantId) throw new AppError("plantId is required.", 400);
+  const plantId = routeParam(req.params.plantId, "plantId is required.");
   const data = await createAsset(
     {
       plantId,
@@ -49,8 +48,7 @@ export const postAssetHandler = asyncHandler(async (req: Request, res: Response)
 });
 
 export const patchAssetParentHandler = asyncHandler(async (req: Request, res: Response) => {
-  const assetId = req.params.assetId;
-  if (!assetId) throw new AppError("assetId is required.", 400);
+  const assetId = routeParam(req.params.assetId, "assetId is required.");
   const data = await updateAssetParent(assetId, req.body.parentAssetId ?? null, req.user?.id);
   res.status(200).json({ data });
 });

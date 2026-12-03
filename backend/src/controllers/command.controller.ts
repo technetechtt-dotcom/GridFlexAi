@@ -19,6 +19,7 @@ import {
 } from "../services/command.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const getCommandsHandler = asyncHandler(async (req: Request, res: Response) => {
   const filters: {
@@ -46,8 +47,7 @@ export const getCommandsHandler = asyncHandler(async (req: Request, res: Respons
 });
 
 export const getCommandHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const data = await getCommandRequest(id, req.user);
   res.status(200).json({ data });
 });
@@ -86,15 +86,13 @@ export const postCommandHandler = asyncHandler(async (req: Request, res: Respons
 });
 
 export const postSubmitCommandHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const data = await submitCommandForApproval(id, req.user);
   res.status(200).json({ data });
 });
 
 export const postApproveCommandHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   if (!req.user) throw new AppError("Authentication required.", 401);
   const data = await decideCommandApproval(
     id,
@@ -106,8 +104,7 @@ export const postApproveCommandHandler = asyncHandler(async (req: Request, res: 
 });
 
 export const postRejectCommandHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   if (!req.user) throw new AppError("Authentication required.", 401);
   const data = await decideCommandApproval(
     id,
@@ -119,8 +116,7 @@ export const postRejectCommandHandler = asyncHandler(async (req: Request, res: R
 });
 
 export const postCancelCommandHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const emergency = Boolean(req.body?.emergency);
   const data = await cancelCommandRequest(
     id,
@@ -132,8 +128,7 @@ export const postCancelCommandHandler = asyncHandler(async (req: Request, res: R
 });
 
 export const postOverrideCommandHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const overrideState = req.body?.overrideState as CommandOverrideState;
   if (!overrideState) throw new AppError("overrideState is required.", 400);
   const data = await setCommandOverrideState(id, overrideState, req.user);
@@ -141,8 +136,7 @@ export const postOverrideCommandHandler = asyncHandler(async (req: Request, res:
 });
 
 export const postExecuteCommandHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const data = await executeApprovedCommand(id, req.user);
   res.status(200).json({
     data,

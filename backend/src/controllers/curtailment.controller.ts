@@ -11,6 +11,7 @@ import {
 } from "../services/curtailment.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const getCurtailmentEventsHandler = asyncHandler(async (req: Request, res: Response) => {
   const filters: {
@@ -36,8 +37,7 @@ export const getCurtailmentSummaryHandler = asyncHandler(async (req: Request, re
 });
 
 export const getCurtailmentEventHandler = asyncHandler(async (req: Request, res: Response) => {
-  const eventId = req.params.eventId;
-  if (!eventId) throw new AppError("eventId is required.", 400);
+  const eventId = routeParam(req.params.eventId, "eventId is required.");
   const data = await getCurtailmentEvent(eventId, req.user);
   res.status(200).json({ data });
 });
@@ -55,8 +55,7 @@ export const postDetectCurtailmentHandler = asyncHandler(async (req: Request, re
 });
 
 export const patchReviewCurtailmentHandler = asyncHandler(async (req: Request, res: Response) => {
-  const eventId = req.params.eventId;
-  if (!eventId) throw new AppError("eventId is required.", 400);
+  const eventId = routeParam(req.params.eventId, "eventId is required.");
   const review: { status?: CurtailmentEventStatus; operatorNotes?: string } = {};
   if (req.body.status) review.status = req.body.status;
   if (typeof req.body.operatorNotes === "string") review.operatorNotes = req.body.operatorNotes;
@@ -65,8 +64,7 @@ export const patchReviewCurtailmentHandler = asyncHandler(async (req: Request, r
 });
 
 export const postCurtailmentCorrectionHandler = asyncHandler(async (req: Request, res: Response) => {
-  const eventId = req.params.eventId;
-  if (!eventId) throw new AppError("eventId is required.", 400);
+  const eventId = routeParam(req.params.eventId, "eventId is required.");
   const payload: {
     notes: string;
     correctedCause?: CurtailmentCause;

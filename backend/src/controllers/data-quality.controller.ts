@@ -8,6 +8,7 @@ import {
 } from "../services/data-quality.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 const actorFromReq = (req: Request) => {
   if (!req.user) throw new AppError("Authentication required.", 401);
@@ -31,8 +32,7 @@ export const postDataQualityHandler = asyncHandler(async (req: Request, res: Res
 });
 
 export const patchDataQualityHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const data = await updateDataQualityException(id, req.body, actorFromReq(req));
   res.status(200).json({ data });
 });

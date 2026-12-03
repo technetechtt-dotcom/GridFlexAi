@@ -10,33 +10,29 @@ import {
   upsertElectrolyserConfiguration
 } from "../services/optimisation.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const getBessModelHandler = asyncHandler(async (req: Request, res: Response) => {
-  const assetId = req.params.assetId;
-  if (!assetId) throw new AppError("assetId is required.", 400);
+  const assetId = routeParam(req.params.assetId, "assetId is required.");
   const data = await getBessModel(assetId, req.user);
   res.status(200).json({ data });
 });
 
 export const putBessConfigurationHandler = asyncHandler(async (req: Request, res: Response) => {
-  const assetId = req.params.assetId;
-  if (!assetId) throw new AppError("assetId is required.", 400);
+  const assetId = routeParam(req.params.assetId, "assetId is required.");
   const data = await upsertBessConfiguration(assetId, req.body, req.user);
   res.status(200).json({ data });
 });
 
 export const getElectrolyserModelHandler = asyncHandler(async (req: Request, res: Response) => {
-  const assetId = req.params.assetId;
-  if (!assetId) throw new AppError("assetId is required.", 400);
+  const assetId = routeParam(req.params.assetId, "assetId is required.");
   const data = await getElectrolyserModel(assetId, req.user);
   res.status(200).json({ data });
 });
 
 export const putElectrolyserConfigurationHandler = asyncHandler(
   async (req: Request, res: Response) => {
-    const assetId = req.params.assetId;
-    if (!assetId) throw new AppError("assetId is required.", 400);
+    const assetId = routeParam(req.params.assetId, "assetId is required.");
     const data = await upsertElectrolyserConfiguration(assetId, req.body, req.user);
     res.status(200).json({ data });
   }
@@ -68,8 +64,7 @@ export const postOptimisationRunHandler = asyncHandler(async (req: Request, res:
 });
 
 export const getOptimisationRunHandler = asyncHandler(async (req: Request, res: Response) => {
-  const runId = req.params.runId;
-  if (!runId) throw new AppError("runId is required.", 400);
+  const runId = routeParam(req.params.runId, "runId is required.");
   const data = await getOptimisationRun(runId, req.user);
   res.status(200).json({ data });
 });

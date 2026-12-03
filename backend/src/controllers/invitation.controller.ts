@@ -11,6 +11,7 @@ import {
 import { listDeploymentRecords } from "../services/deployment-record.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 const actorFromReq = (req: Request) => {
   if (!req.user) throw new AppError("Authentication required.", 401);
@@ -28,30 +29,26 @@ export const postInvitationHandler = asyncHandler(async (req: Request, res: Resp
 });
 
 export const postResendInvitationHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const data = await resendInvitation(id, actorFromReq(req));
   res.status(200).json({ data });
 });
 
 export const postRevokeInvitationHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const data = await revokeInvitation(id, actorFromReq(req));
   res.status(200).json({ data });
 });
 
 export const postSuspendUserHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const suspended = req.body.suspended !== false;
   const data = await setUserSuspension(id, suspended, actorFromReq(req));
   res.status(200).json({ data });
 });
 
 export const postForcePasswordResetHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("id is required.", 400);
+  const id = routeParam(req.params.id, "id is required.");
   const data = await forcePasswordReset(id, actorFromReq(req));
   res.status(200).json({ data });
 });

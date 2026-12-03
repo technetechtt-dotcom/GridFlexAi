@@ -18,6 +18,7 @@ import {
 } from "../services/alarm.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 const requireActor = (req: Request): AlarmActor => {
   if (!req.user) {
@@ -85,8 +86,7 @@ export const postAlarmEventHandler = asyncHandler(async (req: Request, res: Resp
 });
 
 export const postAcknowledgeAlarmEventHandler = asyncHandler(async (req: Request, res: Response) => {
-  const alarmEventId = req.params.alarmEventId;
-  if (!alarmEventId) throw new AppError("alarmEventId is required.", 400);
+  const alarmEventId = routeParam(req.params.alarmEventId, "alarmEventId is required.");
 
   const note = typeof req.body.note === "string" ? req.body.note : undefined;
   const data = await acknowledgeAlarmEvent(alarmEventId, requireActor(req), note);
@@ -94,16 +94,14 @@ export const postAcknowledgeAlarmEventHandler = asyncHandler(async (req: Request
 });
 
 export const postClearAlarmEventHandler = asyncHandler(async (req: Request, res: Response) => {
-  const alarmEventId = req.params.alarmEventId;
-  if (!alarmEventId) throw new AppError("alarmEventId is required.", 400);
+  const alarmEventId = routeParam(req.params.alarmEventId, "alarmEventId is required.");
   const note = typeof req.body.note === "string" ? req.body.note : undefined;
   const data = await clearAlarmEvent(alarmEventId, requireActor(req), note);
   res.status(200).json({ data });
 });
 
 export const postAssignAlarmEventHandler = asyncHandler(async (req: Request, res: Response) => {
-  const alarmEventId = req.params.alarmEventId;
-  if (!alarmEventId) throw new AppError("alarmEventId is required.", 400);
+  const alarmEventId = routeParam(req.params.alarmEventId, "alarmEventId is required.");
   const assigneeUserId = typeof req.body.assigneeUserId === "string" ? req.body.assigneeUserId : "";
   if (!assigneeUserId) throw new AppError("assigneeUserId is required.", 400);
   const note = typeof req.body.note === "string" ? req.body.note : undefined;
@@ -112,24 +110,21 @@ export const postAssignAlarmEventHandler = asyncHandler(async (req: Request, res
 });
 
 export const postEscalateAlarmEventHandler = asyncHandler(async (req: Request, res: Response) => {
-  const alarmEventId = req.params.alarmEventId;
-  if (!alarmEventId) throw new AppError("alarmEventId is required.", 400);
+  const alarmEventId = routeParam(req.params.alarmEventId, "alarmEventId is required.");
   const note = typeof req.body.note === "string" ? req.body.note : undefined;
   const data = await escalateAlarmEvent(alarmEventId, requireActor(req), note);
   res.status(200).json({ data });
 });
 
 export const postReopenAlarmEventHandler = asyncHandler(async (req: Request, res: Response) => {
-  const alarmEventId = req.params.alarmEventId;
-  if (!alarmEventId) throw new AppError("alarmEventId is required.", 400);
+  const alarmEventId = routeParam(req.params.alarmEventId, "alarmEventId is required.");
   const note = typeof req.body.note === "string" ? req.body.note : undefined;
   const data = await reopenAlarmEvent(alarmEventId, requireActor(req), note);
   res.status(200).json({ data });
 });
 
 export const patchAlarmRuleHandler = asyncHandler(async (req: Request, res: Response) => {
-  const ruleId = req.params.ruleId;
-  if (!ruleId) throw new AppError("ruleId is required.", 400);
+  const ruleId = routeParam(req.params.ruleId, "ruleId is required.");
   const data = await updateAlarmRule(ruleId, req.body, requireActor(req));
   res.status(200).json({ data });
 });
@@ -155,8 +150,7 @@ export const postIncidentHandler = asyncHandler(async (req: Request, res: Respon
 });
 
 export const postIncidentTimelineHandler = asyncHandler(async (req: Request, res: Response) => {
-  const incidentId = req.params.incidentId;
-  if (!incidentId) throw new AppError("incidentId is required.", 400);
+  const incidentId = routeParam(req.params.incidentId, "incidentId is required.");
 
   const timelineInput: Parameters<typeof appendIncidentTimeline>[2] = {
     eventType: req.body.eventType,

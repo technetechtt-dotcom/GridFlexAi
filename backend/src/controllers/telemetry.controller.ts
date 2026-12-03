@@ -12,6 +12,7 @@ import {
 } from "../services/telemetry.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const postTelemetryBatchHandler = asyncHandler(async (req: Request, res: Response) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
@@ -74,8 +75,7 @@ export const getTelemetryAggregateHandler = asyncHandler(async (req: Request, re
 
 export const postDeviceCredentialHandler = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new AppError("Authentication required.", 401);
-  const edgeNodeId = req.params.edgeNodeId;
-  if (!edgeNodeId) throw new AppError("edgeNodeId is required.", 400);
+  const edgeNodeId = routeParam(req.params.edgeNodeId, "edgeNodeId is required.");
   const payload: { edgeNodeId: string; actorId: string; expiresAt?: Date } = {
     edgeNodeId,
     actorId: req.user.id
@@ -91,16 +91,14 @@ export const postDeviceCredentialHandler = asyncHandler(async (req: Request, res
 });
 
 export const getDeviceCredentialsHandler = asyncHandler(async (req: Request, res: Response) => {
-  const edgeNodeId = req.params.edgeNodeId;
-  if (!edgeNodeId) throw new AppError("edgeNodeId is required.", 400);
+  const edgeNodeId = routeParam(req.params.edgeNodeId, "edgeNodeId is required.");
   const data = await listDeviceCredentials(edgeNodeId);
   res.status(200).json({ data });
 });
 
 export const postRevokeDeviceCredentialHandler = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new AppError("Authentication required.", 401);
-  const credentialId = req.params.credentialId;
-  if (!credentialId) throw new AppError("credentialId is required.", 400);
+  const credentialId = routeParam(req.params.credentialId, "credentialId is required.");
   const data = await revokeDeviceCredential({
     credentialId,
     actorId: req.user.id

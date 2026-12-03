@@ -9,7 +9,7 @@ import {
   updateGridConstraint
 } from "../services/grid-constraint.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const getGridConstraintsHandler = asyncHandler(async (req: Request, res: Response) => {
   const filters: {
@@ -42,15 +42,13 @@ export const postGridConstraintHandler = asyncHandler(async (req: Request, res: 
 });
 
 export const patchGridConstraintHandler = asyncHandler(async (req: Request, res: Response) => {
-  const constraintId = req.params.constraintId;
-  if (!constraintId) throw new AppError("constraintId is required.", 400);
+  const constraintId = routeParam(req.params.constraintId, "constraintId is required.");
   const data = await updateGridConstraint(constraintId, req.body, req.user?.id, req.user);
   res.status(200).json({ data });
 });
 
 export const deleteGridConstraintHandler = asyncHandler(async (req: Request, res: Response) => {
-  const constraintId = req.params.constraintId;
-  if (!constraintId) throw new AppError("constraintId is required.", 400);
+  const constraintId = routeParam(req.params.constraintId, "constraintId is required.");
   const data = await deleteGridConstraint(constraintId, req.user?.id, req.user);
   res.status(200).json({ data });
 });

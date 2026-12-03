@@ -9,7 +9,7 @@ import {
   upsertPlantForecastConfig
 } from "../services/forecast-accuracy.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 
 export const getForecastAccuracyScoresHandler = asyncHandler(async (req: Request, res: Response) => {
   const filters: { plantId?: string; horizonMinutes?: number; limit?: number } = {};
@@ -39,15 +39,13 @@ export const postForecastRunHandler = asyncHandler(async (req: Request, res: Res
 });
 
 export const getPlantForecastConfigHandler = asyncHandler(async (req: Request, res: Response) => {
-  const plantId = req.params.plantId;
-  if (!plantId) throw new AppError("plantId is required.", 400);
+  const plantId = routeParam(req.params.plantId, "plantId is required.");
   const data = await getPlantForecastConfig(plantId, req.user);
   res.status(200).json({ data });
 });
 
 export const putPlantForecastConfigHandler = asyncHandler(async (req: Request, res: Response) => {
-  const plantId = req.params.plantId;
-  if (!plantId) throw new AppError("plantId is required.", 400);
+  const plantId = routeParam(req.params.plantId, "plantId is required.");
   const data = await upsertPlantForecastConfig(plantId, req.body, req.user?.id, req.user);
   res.status(200).json({ data });
 });

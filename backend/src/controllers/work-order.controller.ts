@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import { createWorkOrder, listWorkOrders, updateWorkOrder } from "../services/work-order.service.js";
 import { AppError } from "../utils/AppError.js";
+import { routeParam } from "../utils/routeParam.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 const actorFromReq = (req: Request) => {
@@ -21,8 +22,7 @@ export const postWorkOrderHandler = asyncHandler(async (req: Request, res: Respo
 });
 
 export const patchWorkOrderHandler = asyncHandler(async (req: Request, res: Response) => {
-  const id = req.params.id;
-  if (!id) throw new AppError("Work order id required.", 400);
+  const id = routeParam(req.params.id, "Work order id required.");
   const data = await updateWorkOrder(id, req.body, actorFromReq(req));
   res.status(200).json({ data });
 });
