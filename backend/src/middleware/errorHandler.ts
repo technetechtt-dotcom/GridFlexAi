@@ -52,9 +52,11 @@ export const errorHandler = (
     error: err instanceof Error ? err.message : String(err)
   });
 
+  const detail = err instanceof Error ? err.message : String(err);
   res.status(500).json({
     message: "Internal server error.",
     requestId,
+    detail: detail.slice(0, 500),
     ...(typeof res.locals.traceId === "string" ? { traceId: res.locals.traceId } : {})
   });
 };
