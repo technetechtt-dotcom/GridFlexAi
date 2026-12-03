@@ -1,7 +1,7 @@
 /**
- * Create or update the pilot admin when SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are set.
- * The password is never written to the log. A later in-app password change is replaced
- * on the next boot while SEED_ADMIN_PASSWORD remains set.
+ * Ensure the staging admin can sign in.
+ * SEED_ADMIN_PASSWORD overrides the built-in staging password. The value is never logged.
+ * While the override is unset, each boot resets this account to the staging password.
  */
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
@@ -9,13 +9,11 @@ import bcrypt from "bcryptjs";
 
 import { connectionStringForNodePg } from "./pin-postgres-ipv4.mjs";
 
-const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() ?? "";
-const password = process.env.SEED_ADMIN_PASSWORD ?? "";
+const STAGING_ADMIN_EMAIL = "admin@gridflex.ai";
+const STAGING_ADMIN_PASSWORD = "Admin@12345";
 
-if (!email || !password.trim()) {
-  console.log("[ensure-admin] SEED_ADMIN_PASSWORD is unset; existing accounts were left unchanged.");
-  process.exit(0);
-}
+const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() || STAGING_ADMIN_EMAIL;
+const password = process.env.SEED_ADMIN_PASSWORD?.trim() || STAGING_ADMIN_PASSWORD;
 
 if (password.length < 8) {
   console.error("[ensure-admin] SEED_ADMIN_PASSWORD must be at least 8 characters.");
