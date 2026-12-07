@@ -22,7 +22,7 @@
     "prisma:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.125",
+    "@ai-sdk/openai": "^4.0.129",
     "@aws-sdk/client-kms": "^3.1178.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
