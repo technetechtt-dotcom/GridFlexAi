@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.125",
-    "@aws-sdk/client-kms": "^3.1178.0",
+    "@aws-sdk/client-kms": "^3.1184.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@socket.io/redis-adapter": "^8.3.0",
